@@ -14,6 +14,8 @@ const int portaFechada = 0; // graus
 int portaEstaAberta = 0;
 unsigned long inicioPorta = 0;
 unsigned long ultimoPrint = 0;
+unsigned long ultimaLeitura = 0;
+float d = -1.0;
 
 int formulaDC(float t) {
     int dc = 17*t;
@@ -79,8 +81,12 @@ void loop() {
     }
     int dc = formulaDC(t);
     analogWrite(pinVentoinha, dc);
-    float d = lerDistanciaCm();
-    logicaPorta(d);
+
+    if(millis() - ultimaLeitura >= 100) {
+        ultimaLeitura = millis();
+        d = lerDistanciaCm();
+        logicaPorta(d);
+    }
 
     if(millis() - ultimoPrint >= 500) {
         ultimoPrint = millis();
