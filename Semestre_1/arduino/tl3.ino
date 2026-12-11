@@ -1,0 +1,86 @@
+#include <Servo.h>
+
+const int sensorTemp = A0;
+const int triggerHC = 3;
+const int echoHC = 4;
+const int pinVentoinha = 5;
+const int pinServo = 9; //porta
+const int pinLedVermelha = 11;
+const int pinLedVerde = 12;
+Servo porta;
+const int portaAberta = 90; // graus
+const int portaFechada = 0; // graus
+
+int formulaDC(float t) {
+    int dc = 17*t;
+    dc = dc-425;
+    if(t < 25 || dc < 0) dc = 0;
+    if(t > 40 || dc > 255) dc = 255;
+    return dc;
+}
+
+float lerDistanciaCm() {
+    digitalWrite(triggerHC, LOW);
+    delayMicroseconds(2);
+    digitalWrite(triggerHC, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(triggerHC, LOW);
+
+    float duracao = pulseIn(echoHC, HIGH, 30000UL);
+    if (duracao == 0.0) return -1.0;
+    return duracao * 0.01715;
+}
+
+void logicaPorta(float d) {
+    if(d >= 0.0 && d < 50.0) {
+        porta.write(portaAberta);
+        delay(3000);
+        d = lerDistanciaCm();
+        if(d >= 0.0 && d < 50.0) {
+            logicaPorta(d);
+        }
+        porta.write(portaFechada);
+    }
+}
+
+void setup() {
+    Serial.begin(9600);
+    pinMode(triggerHC, OUTPUT);
+    pinMode(echoHC, INPUT);
+    pinMode(pinVentoinha, OUTPUT);
+    pinMode(pinLedVermelha, OUTPUT);
+    pinMode(pinLedVerde, OUTPUT);
+    porta.attach(pinServo);
+    porta.write(portaFechada);
+}
+
+void loop() {
+    int n = analogRead(sensorTemp);
+    float v1 = n * 5.0 / 1023.0;
+    float vtmp = v1 / 3.0;
+    float t = (vtmp - 0.5) / 0.01;
+    if(t >= 35.0) {
+        analogWrite(pinLedVermelha, 255);
+        digitalWrite(pinLedVerde, LOW);
+    }else{
+        analogWrite(pinLedVermelha, 0);
+        digitalWrite(pinLedVerde, HIGH);
+    }
+    int dc = formulaDC(t);
+    analogWrite(pinVentoinha, dc);
+    float d = lerDistanciaCm();
+    logicaPorta(d);
+    Serial.print("n = ");
+    Serial.print(n);
+    Serial.print(" [valor] | v1 = ");
+    Serial.print(v1);
+    Serial.print(" [tensao] V | T = ");
+    Serial.print(t);
+    Serial.println(" [temperatura] C");
+    Serial.print("dc = ");
+    Serial.println( dc);
+    Serial.print("d = ");
+    Serial.print(d);
+    Serial.println(" [distancia] cm");
+    delay(500);
+}
