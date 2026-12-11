@@ -11,6 +11,10 @@ Servo porta;
 const int portaAberta = 90; // graus
 const int portaFechada = 0; // graus
 
+int portaEstaAberta = 0;
+unsigned long inicioPorta = 0;
+unsigned long ultimoPrint = 0;
+
 int formulaDC(float t) {
     int dc = 17*t;
     dc = dc-425;
@@ -32,14 +36,21 @@ float lerDistanciaCm() {
 }
 
 void logicaPorta(float d) {
-    if(d >= 0.0 && d < 50.0) {
-        porta.write(portaAberta);
-        delay(3000);
-        d = lerDistanciaCm();
-        if(d >= 0.0 && d < 50.0) {
-            logicaPorta(d);
+    int pessoaPerto = (d >= 0.0 && d < 50.0);
+
+    if(!portaEstaAberta) {
+        if(pessoaPerto) {
+            porta.write(portaAberta);
+            portaEstaAberta = 1;
+            inicioPorta = millis();
         }
-        porta.write(portaFechada);
+    } else if(millis() - inicioPorta >= 3000) {
+        if(pessoaPerto) {
+            inicioPorta = millis();
+        } else {
+            porta.write(portaFechada);
+            portaEstaAberta = 0;
+        }
     }
 }
 
@@ -70,17 +81,20 @@ void loop() {
     analogWrite(pinVentoinha, dc);
     float d = lerDistanciaCm();
     logicaPorta(d);
-    Serial.print("n = ");
-    Serial.print(n);
-    Serial.print(" [valor] | v1 = ");
-    Serial.print(v1);
-    Serial.print(" [tensao] V | T = ");
-    Serial.print(t);
-    Serial.println(" [temperatura] C");
-    Serial.print("dc = ");
-    Serial.println( dc);
-    Serial.print("d = ");
-    Serial.print(d);
-    Serial.println(" [distancia] cm");
-    delay(500);
+
+    if(millis() - ultimoPrint >= 500) {
+        ultimoPrint = millis();
+        Serial.print("n = ");
+        Serial.print(n);
+        Serial.print(" [valor] | v1 = ");
+        Serial.print(v1);
+        Serial.print(" [tensao] V | T = ");
+        Serial.print(t);
+        Serial.println(" [temperatura] C");
+        Serial.print("dc = ");
+        Serial.println( dc);
+        Serial.print("d = ");
+        Serial.print(d);
+        Serial.println(" [distancia] cm");
+    }
 }
