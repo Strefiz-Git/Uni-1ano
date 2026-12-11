@@ -32,14 +32,13 @@ float lerDistanciaCm() {
     delayMicroseconds(10);
     digitalWrite(triggerHC, LOW);
 
-    float duracao = pulseIn(echoHC, HIGH, 30000UL);
+    float duracao = pulseIn(echoHC, HIGH, 30000UL); //30ms
     if (duracao == 0.0) return -1.0;
     return duracao * 0.01715;
 }
 
 void logicaPorta(float d) {
     int pessoaPerto = (d >= 0.0 && d < 50.0);
-
     if(!portaEstaAberta) {
         if(pessoaPerto) {
             porta.write(portaAberta);
