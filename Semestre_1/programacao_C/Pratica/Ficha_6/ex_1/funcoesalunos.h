@@ -3,6 +3,10 @@
 
 #include "funcoesgenericas.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MAX_ESTUDANTES 100
 #define TAM_NOME 50
 
@@ -23,9 +27,13 @@ int acrescentaEstudantes(tipoEstudante v[], int limite);
 int procuraEstudante(tipoEstudante v[], int limite, int numAProcurar);
 void contas(tipoEstudante v[], int limite, int *numAval, float *percPos);
 float obterMedia(tipoEstudante v[], int limite);
-char menu(int numA, int numAval, float percPos);
+char menu(int numA, int numAval, float percPos, int numReservas);
 void gravaFicheiroBinario(tipoEstudante v[], int limite);
 int leFicheiroBinario(tipoEstudante v[]);
 void gravaFicheiroTexto(tipoEstudante v[], int limite);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

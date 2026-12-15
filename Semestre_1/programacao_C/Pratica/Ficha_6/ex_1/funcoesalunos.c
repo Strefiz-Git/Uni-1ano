@@ -9,15 +9,24 @@
 #define FICHEIRO_BINARIO "estudantes.dat"
 #define FICHEIRO_TEXTO "estudantes.txt"
 
-char menu(int numA, int numAval, float percPos) {
+char menu(int numA, int numAval, float percPos, int numReservas) {
     char opcao = 'F';
     printf("\n************************ Menu Principal ************************\n");
-    printf("Estudantes Inseridos: %d\n", numA);
+    printf("Estudantes Inseridos: %d                Reservas: %d\n", numA, numReservas);
     printf("Estudantes Avaliados: %d                Notas Positivas (%%): %.2f\n\n", numAval, percPos);
+    printf("--- Estudantes ---\n");
     printf("A - Acrescenta Estudante\n");
     printf("I - Introducao Notas\n");
     printf("N - Mudar Nota\n");
     printf("M - Mostrar Dados\n");
+    printf("--- Reservas de refeicoes ---\n");
+    printf("R - Acrescenta Reserva\n");
+    printf("E - Elimina Reserva\n");
+    printf("V - Ver Reservas\n");
+    printf("D - Percentagem de reservas numa data\n");
+    printf("U - Reservas por estudante\n");
+    printf("C - Consultar estudante de uma reserva\n");
+    printf("--- Ficheiros ---\n");
     printf("G - Gravar dados em ficheiros\n");
     printf("L - Ler dados de ficheiro\n");
     printf("F - Fim\n");

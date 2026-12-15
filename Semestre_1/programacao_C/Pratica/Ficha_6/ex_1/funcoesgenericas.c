@@ -71,10 +71,18 @@ int obterDiaMaximo(int ano, int mes) {
     }
 }
 
-tipoData lerData(void) {
+tipoData lerDataEntre(int anoMinimo, int anoMaximo) {
     tipoData data;
-    data.ano = lerInteiro("Indique o ano", 2000, obterDataAtual().ano);
+    data.ano = lerInteiro("Indique o ano", anoMinimo, anoMaximo);
     data.mes = lerInteiro("Indique o mes", 1, 12);
     data.dia = lerInteiro("Indique o dia", 1, obterDiaMaximo(data.ano, data.mes));
     return data;
+}
+
+tipoData lerData(void) {
+    return lerDataEntre(2000, obterDataAtual().ano);
+}
+
+int datasIguais(tipoData a, tipoData b) {
+    return a.dia == b.dia && a.mes == b.mes && a.ano == b.ano;
 }
