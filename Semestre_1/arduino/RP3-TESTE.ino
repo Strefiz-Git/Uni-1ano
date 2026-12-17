@@ -36,14 +36,15 @@ void loop()
     }
   	float NivelAgua = (H*100) - distancia;
   
-  	int DutyCycle = 0;
-  	if(NivelAgua < 100){
-  		DutyCycle = 255;
-    }else if(NivelAgua <= 250){
-     	//varia DC	
-    }else{
-    	DutyCycle = 0;
+  	float DutyCycle = 0.0;
+    if (NivelAgua < 100.0) {
+        DutyCycle = 100.0;
+    } else if (NivelAgua <= 250.0) {
+        DutyCycle = (250.0 - NivelAgua) * 100.0 / 150.0;
+    } else {
+        DutyCycle = 0.0;
     }
+    analogWrite(P_m, DutyCycle * 255 / 100);
   	analogWrite(P_m, DutyCycle);
 
     Serial.print("Temperatura : ");
@@ -55,5 +56,6 @@ void loop()
     Serial.print("Duty Cycle : ");
     Serial.print(DutyCycle, 2);
     Serial.println(" %");
+  	Serial.println("-----------");
     delay(300);
 }
