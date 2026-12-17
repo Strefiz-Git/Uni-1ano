@@ -45,7 +45,6 @@ void loop()
         DutyCycle = 0.0;
     }
     analogWrite(P_m, DutyCycle * 255 / 100);
-  	analogWrite(P_m, DutyCycle);
 
     Serial.print("Temperatura : ");
     Serial.print(TemperaturaAtual, 2);
