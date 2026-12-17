@@ -41,8 +41,8 @@ void setup()
     Serial.begin(9600);
     pinMode(TD_t, OUTPUT);
     pinMode(TD_e, INPUT);
-      pinMode(P_m, OUTPUT);
-      Timer1.initialize(1000000);
+    pinMode(P_m, OUTPUT);
+    Timer1.initialize(1000000);
     Timer1.attachInterrupt(marcarImpressao);
 }
 
@@ -61,14 +61,14 @@ void loop()
     digitalWrite(TD_t, LOW);
 
     long duracao = pulseIn(TD_e, HIGH, 30000UL); // em microsegundos
-      if (duracao == 0){
-          distancia = -1.0;
+    if (duracao == 0){
+        distancia = -1.0;
     }else{
         distancia = duracao * 0.01715;
     }
-      float NivelAgua = (H*100) - distancia;
+    float NivelAgua = (H*100) - distancia;
 
-      float DutyCycle = 0.0;
+    float DutyCycle = 0.0;
     if (NivelAgua < 100.0) {
         DutyCycle = 100.0;
     } else if (NivelAgua <= 250.0) {
@@ -79,14 +79,14 @@ void loop()
     analogWrite(P_m, DutyCycle * 255 / 100);
 
     Serial.print("Nivel da agua : ");
-      Serial.print(NivelAgua, 2);
-      Serial.println(" cm");
+    Serial.print(NivelAgua, 2);
+    Serial.println(" cm");
     Serial.print("Temperatura : ");
     Serial.print(TemperaturaAtual, 2);
     Serial.println(" Celsius");
     Serial.print("Duty Cycle : ");
     Serial.print(DutyCycle, 2);
     Serial.println(" %");
-      Serial.println("");
+    Serial.println("");
     delay(300);
 }
