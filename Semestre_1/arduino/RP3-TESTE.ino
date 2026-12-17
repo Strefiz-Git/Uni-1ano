@@ -78,15 +78,19 @@ void loop()
     }
     analogWrite(P_m, DutyCycle * 255 / 100);
 
-    Serial.print("Nivel da agua : ");
-    Serial.print(NivelAgua, 2);
-    Serial.println(" cm");
-    Serial.print("Temperatura : ");
-    Serial.print(TemperaturaAtual, 2);
-    Serial.println(" Celsius");
-    Serial.print("Duty Cycle : ");
-    Serial.print(DutyCycle, 2);
-    Serial.println(" %");
-    Serial.println("");
-    delay(300);
+    if (imprimir) {
+        imprimir = false;
+
+        Serial.print("Nivel de Agua = ");
+        Serial.print(NivelAgua, 2);
+        Serial.println(" (cm)");
+        Serial.print("Temperatura = ");
+        Serial.print(TemperaturaAtual, 2);
+        Serial.println(" (graus)");
+        Serial.print("DC Atual = ");
+        Serial.print(DutyCycle, 2);
+        Serial.println(" (%)");
+        Serial.println();
+    }
+    delay(50);
 }
