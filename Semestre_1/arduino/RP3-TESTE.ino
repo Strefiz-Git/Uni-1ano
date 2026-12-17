@@ -1,3 +1,33 @@
+// TimerOne (versão reduzida da biblioteca fornecida, licença GPL)
+class TimerOne {
+  public:
+    void (*isrCallback)();
+
+    void initialize(long us) {
+        TCCR1A = 0;
+        TCCR1B = _BV(WGM13);                     // modo 8, parado
+        ICR1 = (F_CPU / 2000000) * us / 256;     // TOP
+        TCCR1B |= _BV(CS12);                     // prescaler 256, arranca
+    }
+
+    void attachInterrupt(void (*isr)()) {
+        isrCallback = isr;
+        TIMSK1 = _BV(TOIE1);
+    }
+};
+
+TimerOne Timer1;
+
+ISR(TIMER1_OVF_vect) {
+    Timer1.isrCallback();
+}
+
+volatile bool imprimir = false;
+
+void marcarImpressao() {
+    imprimir = true;
+}
+
 // Ganho = R1/R2 +1 = 5
 #define GANHO 5
 #define PIN_TMP A0
@@ -11,7 +41,9 @@ void setup()
     Serial.begin(9600);
     pinMode(TD_t, OUTPUT);
     pinMode(TD_e, INPUT);
-  	pinMode(P_m, OUTPUT);
+      pinMode(P_m, OUTPUT);
+      Timer1.initialize(1000000);
+    Timer1.attachInterrupt(marcarImpressao);
 }
 
 void loop()
@@ -29,14 +61,14 @@ void loop()
     digitalWrite(TD_t, LOW);
 
     long duracao = pulseIn(TD_e, HIGH, 30000UL); // em microsegundos
-  	if (duracao == 0){
-  		distancia = -1.0;
+      if (duracao == 0){
+          distancia = -1.0;
     }else{
-    	distancia = duracao * 0.01715;
+        distancia = duracao * 0.01715;
     }
-  	float NivelAgua = (H*100) - distancia;
-  
-  	float DutyCycle = 0.0;
+      float NivelAgua = (H*100) - distancia;
+
+      float DutyCycle = 0.0;
     if (NivelAgua < 100.0) {
         DutyCycle = 100.0;
     } else if (NivelAgua <= 250.0) {
@@ -46,15 +78,15 @@ void loop()
     }
     analogWrite(P_m, DutyCycle * 255 / 100);
 
+    Serial.print("Nivel da agua : ");
+      Serial.print(NivelAgua, 2);
+      Serial.println(" cm");
     Serial.print("Temperatura : ");
     Serial.print(TemperaturaAtual, 2);
     Serial.println(" Celsius");
-  	Serial.print("Nivel da agua : ");
-  	Serial.print(NivelAgua, 2);
-  	Serial.println(" cm");
     Serial.print("Duty Cycle : ");
     Serial.print(DutyCycle, 2);
     Serial.println(" %");
-  	Serial.println("-----------");
+      Serial.println("");
     delay(300);
 }
